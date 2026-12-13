@@ -103,7 +103,7 @@ t1MinHeap *t1_min_heap_create(int capacity) {
     return heap;
 }
 
-void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, char **criterios, int n) {
+void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, const argsOrd* args, int n) {
 
     if(heap->size >= heap->capacity) {
 
@@ -114,7 +114,7 @@ void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, char **criterios, int n)
     int i = ++(heap->size);
     heap->data[i] = reg;
 
-    while(i > 1 && t1Ord(&heap->data[i], &heap->data[i/2], criterios, n) < 0) {
+    while(i > 1 && t1Ord(&heap->data[i], &heap->data[i/2], args, n) < 0) {
 
         t1DataReg aux = heap->data[i];
         heap->data[i] = heap->data[i/2];
@@ -124,7 +124,7 @@ void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, char **criterios, int n)
     }
 }
 
-t1DataReg t1_min_heap_extract(t1MinHeap *heap, char **criterios, int n) {
+t1DataReg t1_min_heap_extract(t1MinHeap *heap, const argsOrd* args, int n) {
 
     t1DataReg smallest = heap->data[1];
 
@@ -139,12 +139,12 @@ t1DataReg t1_min_heap_extract(t1MinHeap *heap, char **criterios, int n) {
         int smallerBranch = leftBranch;
 
         if (rightBranch <= heap->size &&
-            t1Cmp(&heap->data[rightBranch], &heap->data[leftBranch], criterios, n) < 0) {
+            t1Ord(&heap->data[rightBranch], &heap->data[leftBranch], args, n) < 0) {
 
             smallerBranch = rightBranch;
         }
 
-        if (t1Cmp(&heap->data[i], &heap->data[smallerBranch], criterios, n) <= 0)
+        if (t1Ord(&heap->data[i], &heap->data[smallerBranch], args, n) <= 0)
             break;
 
         t1DataReg temp = heap->data[i];
@@ -214,7 +214,7 @@ int t1FileOrd(const char* arqEntrada, const char* arqSaida, argsOrd *args, int n
 
     while (t1_data_read(&reg, fEntrada) != 0) {
         if (reg.removido == '0')
-            t1_inserirHeap(heap, reg, args, n);
+            t1_min_heap_insert(heap, reg, args, n);
     }
     fclose(fEntrada);
 
@@ -267,7 +267,7 @@ t2MinHeap *t2_min_heap_create(int capacity) {
     return heap;
 }
 
-void t2_min_heap_insert(t2MinHeap *heap, t2DataReg reg, argsOrd* args, int n) {
+void t2_min_heap_insert(t2MinHeap *heap, t2DataReg reg, const argsOrd* args, int n) {
 
     if(heap->size >= heap->capacity) {
 
@@ -288,7 +288,7 @@ void t2_min_heap_insert(t2MinHeap *heap, t2DataReg reg, argsOrd* args, int n) {
     }
 }
 
-t2DataReg t2_min_heap_extract(t2MinHeap *heap, argsOrd* args, int n) {
+t2DataReg t2_min_heap_extract(t2MinHeap *heap, const argsOrd* args, int n) {
 
     t2DataReg smallest = heap->data[1];
 
@@ -303,12 +303,12 @@ t2DataReg t2_min_heap_extract(t2MinHeap *heap, argsOrd* args, int n) {
         int smallerBranch = leftBranch;
 
         if (rightBranch <= heap->size &&
-            t2Cmp(&heap->data[rightBranch], &heap->data[leftBranch], args, n) < 0) {
+            t2Ord(&heap->data[rightBranch], &heap->data[leftBranch], args, n) < 0) {
 
             smallerBranch = rightBranch;
         }
 
-        if (t2Cmp(&heap->data[i], &heap->data[smallerBranch], args, n) <= 0)
+        if (t2Ord(&heap->data[i], &heap->data[smallerBranch], args, n) <= 0)
             break;
 
         t2DataReg temp = heap->data[i];
@@ -381,7 +381,7 @@ int t2FileOrd(const char *arqEntrada, const char *arqSaida, argsOrd* args, int n
 
     while (t2_data_read(&reg, fEntrada) != 0) {
         if (reg.removido == '0') {
-            t2_inserirHeap(heap, reg, args, n);
+            t2_min_heap_insert(heap, reg, args, n);
         } else {
             t2_free_data_reg(&reg);
         }

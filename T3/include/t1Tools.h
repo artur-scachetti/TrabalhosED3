@@ -2,7 +2,6 @@
 #define T1_TOOLS_H
 
 #include "generalTools.h"
-#include "ordenationTools.h"
 
 /** Refere-se ao número de bytes presentes em um registro de dados
  *  removido + tamanhoPilha + idPoPs + idPoPsConectado + velocidade + unidadeMedida
@@ -35,19 +34,16 @@ typedef struct
     char unidadeMedida; /**< Um byte que indica a unidade utilizada*/
 } t1DataReg;
 
-typedef struct {
-
-    t1DataReg *data;
-    int size;
-    int capacity;
-} t1MinHeap;
-
 t1HeaderReg t1_header_init();
+
+void t1_header_write(const t1HeaderReg* header, FILE* arquivoSaida);
 
 int t1_header_read(t1HeaderReg* header, FILE* arquivoEntrada);
 
 int t1_read_func_init(char* arquivo, FILE** f, t1HeaderReg* header);
 
 void t1_data_write(const t1DataReg* data, FILE* arquivoSaida);
+
+int t1_data_read(t1DataReg* data, FILE* arquivoEntrada);
 
 #endif

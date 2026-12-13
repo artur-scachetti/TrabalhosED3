@@ -1,7 +1,7 @@
 #ifndef T2_TOOLS_H
 #define T2_TOOLS_H
 
-#include "ordenationTools.h"
+#include "generalTools.h"
 
 typedef struct 
 {
@@ -24,16 +24,23 @@ typedef struct
     char* nomePais; /**< Nome do pais */
 } t2DataReg;
 
-typedef struct {
-
-    t2DataReg *data;
-    int size;
-    int capacity;
-} t2MinHeap;
-
 t2HeaderReg t2_header_init();
 
-void t2_header_read(t2HeaderReg* header, FILE* arquivoEntrada);
+int t2_header_read(t2HeaderReg* header, FILE* arquivoEntrada);
+
+void t2_header_write(const t2HeaderReg* header, FILE* arquivoSaida);
+
+void t2_contaTam(t2DataReg* data);
+
+void t2_free_data_reg(t2DataReg* data);
+
+void t2_data_write(const t2DataReg* data, FILE* arquivoSaida);
+
+void read_single_var_field(FILE* arquivoEntrada, char** field, int* total_read_bytes);
+
+void read_all_var_fields(t2DataReg* data, FILE* arquivoEntrada, int alr_bytes_read);
+
+int t2_data_read(t2DataReg* data, FILE* arquivoEntrada);
 
 int t2_read_func_init(char* arquivo, FILE** f, t2HeaderReg* header);
 
