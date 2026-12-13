@@ -37,14 +37,4 @@ void t2_header_read(t2HeaderReg* header, FILE* arquivoEntrada);
 
 int t2_read_func_init(char* arquivo, FILE** f, t2HeaderReg* header);
 
-t2MinHeap* t2_min_heap_create(int capacity);
-
-void t2_min_heap_insert(t2MinHeap *heap, t2DataReg reg, argsOrd* args, int n);
-
-t2DataReg t2_min_heap_extract(t2MinHeap *heap, argsOrd* args, int n);
-
-int t2Ord(const t2DataReg *a, const t2DataReg *b, const argsOrd *args, int n);
-
-int t2FileOrd(const char *arqEntrada, const char *arqSaida, argsOrd* args, int n);
-
 #endif

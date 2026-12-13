@@ -46,4 +46,28 @@ int abbCmp(const char a[2], const char b[2]);
 
 argsOrd* determineArgsOrd(int n);
 
+int t1_get_search_mode(char* nomeCampo);
+
+t1MinHeap* t1_min_heap_create(int capacity);
+
+void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, char **criterios, int n);
+
+t1DataReg t1_min_heap_extract(t1MinHeap *heap, char **criterios, int n);
+
+int t1Ord(const t1DataReg *a, const t1DataReg *b, const argsOrd* args, int n);
+
+int t1FileOrd(const char* arqEntrada, const char* arqSaida, argsOrd *args, int n);
+
+int t2_get_search_mode(char* nomeCampo);
+
+t2MinHeap* t2_min_heap_create(int capacity);
+
+void t2_min_heap_insert(t2MinHeap *heap, t2DataReg reg, argsOrd* args, int n);
+
+t2DataReg t2_min_heap_extract(t2MinHeap *heap, argsOrd* args, int n);
+
+int t2Ord(const t2DataReg *a, const t2DataReg *b, const argsOrd *args, int n);
+
+int t2FileOrd(const char *arqEntrada, const char *arqSaida, argsOrd* args, int n);
+
 #endif

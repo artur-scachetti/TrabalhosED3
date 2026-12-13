@@ -50,16 +50,4 @@ int t1_read_func_init(char* arquivo, FILE** f, t1HeaderReg* header);
 
 void t1_data_write(const t1DataReg* data, FILE* arquivoSaida);
 
-int t1_get_search_mode(char* nomeCampo);
-
-t1MinHeap *t1_min_heap_create(int capacity);
-
-void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, char **criterios, int n);
-
-t1DataReg t1_min_heap_extract(t1MinHeap *heap, char **criterios, int n);
-
-int t1Ord(const t1DataReg *a, const t1DataReg *b, const argsOrd* args, int n);
-
-int t1FileOrd(const char* arqEntrada, const char* arqSaida, argsOrd *args, int n);
-
 #endif
