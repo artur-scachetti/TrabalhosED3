@@ -1,5 +1,9 @@
 #include "t2Tools.h"
 
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
 t2HeaderReg t2_header_init()
 {
     t2HeaderReg header;
@@ -11,6 +15,12 @@ t2HeaderReg t2_header_init()
     header.nroPoPs = 0;
 
     return header;
+}
+
+static void consume_trash(FILE* arquivo, int quantidade)
+{
+    if (quantidade > 0)
+        fseek(arquivo, quantidade, SEEK_CUR);
 }
 
 int t2_header_read(t2HeaderReg* header, FILE* arquivoEntrada)

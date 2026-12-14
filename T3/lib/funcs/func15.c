@@ -1,8 +1,9 @@
-#include "../../include/generalTools.h"
-#include "../../include/ordenationTools.h"
-#include "../../include/t1Tools.h"
-#include "../../include/t2Tools.h"
-#include "../../include/fornecidas.h"
+#include "func.h"
+#include "ordenationTools.h"
+#include "fornecidas.h"
+
+#include <stdio.h>
+#include <string.h>
 
 void func15(char* arqEntrada, int tipoArquivo, char* arqSaida, argsOrd* args, int n) 
 {

@@ -1,4 +1,10 @@
 #include "../include/fornecidas.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <ctype.h>
+
 /*
  * Você não precisa entender o código dessa função.
  *

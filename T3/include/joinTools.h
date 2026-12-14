@@ -1,7 +1,6 @@
 #ifndef JOIN_TOOLS_H
 #define JOIN_TOOLS_H
 
-#include "generalTools.h"
 #include "t1Tools.h"
 #include "t2Tools.h"
 

@@ -1,6 +1,7 @@
+#include "graphTools.h"
+
 #include <stdio.h>
 #include <string.h>
-#include "graphTools.h"
 
 void func17(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntrada2, const char *nomeCampo2) {
 

@@ -6,10 +6,6 @@
 #define FUNC_H
 
 #include "ordenationTools.h"
-#include "generalTools.h"
-#include "t1Tools.h"
-#include "t2Tools.h"
-#include "fornecidas.h"
 
 /**
  * @brief Ordena os registros de um arquivo binário.

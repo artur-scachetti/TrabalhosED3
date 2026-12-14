@@ -1,7 +1,7 @@
 #ifndef T1_TOOLS_H
 #define T1_TOOLS_H
 
-#include "generalTools.h"
+#include <stdio.h>
 
 /** Refere-se ao número de bytes presentes em um registro de dados
  *  removido + tamanhoPilha + idPoPs + idPoPsConectado + velocidade + unidadeMedida

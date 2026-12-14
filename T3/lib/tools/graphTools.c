@@ -2,8 +2,9 @@
 #include "t1Tools.h"
 #include "t2Tools.h"
 
-#include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 static int find_vertex(const Graph *graph, int idPoPs, size_t *index)
 {

@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "generalTools.h"
 #include "t1Tools.h"
 #include "t2Tools.h"
 

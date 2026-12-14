@@ -1,5 +1,9 @@
 #include "joinTools.h"
 
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
 static int t1_read_next_valid(t1DataReg *reg, FILE *fEntrada) {
 
     while (t1_data_read(reg, fEntrada) != 0) {
