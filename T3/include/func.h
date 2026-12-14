@@ -6,12 +6,20 @@
 #define FUNC_H
 
 #include "ordenationTools.h"
+#include "generalTools.h"
+#include "t1Tools.h"
+#include "t2Tools.h"
 #include "fornecidas.h"
 
 /**
  * 
  */
 void func15(char *arqEntrada, int tipoArquivo, char *arqSaida, argsOrd *args, int n);
+
+/**
+ * 
+ */
+func16(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntrada2, const char *nomeCampo2);
 
 /**
  * 
