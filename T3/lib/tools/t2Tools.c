@@ -93,10 +93,10 @@ void read_single_var_field(FILE* arquivoEntrada, char** field, int* total_read_b
     int mem_alloc = 16;
     int i = 0;
 
-    // Aloca tamanho inicial dinâmico
+    //Aloca tamanho inicial dinâmico
     *field = (char*) malloc(mem_alloc * sizeof(char));
 
-    // Le byte a byte até o teórico fim do arquivo.
+    ///Lê o campo caractere a caractere até encontrar o '|'.
     while (fread(&byte, sizeof(char), 1, arquivoEntrada) == 1) {
         (*total_read_bytes)++;
         
@@ -105,14 +105,14 @@ void read_single_var_field(FILE* arquivoEntrada, char** field, int* total_read_b
         (*field)[i] = byte;
         i++;
 
-        // Se passar da capacidade, realoca o dobro
+        //Se passar da capacidade, realoca o dobro
         if (i >= mem_alloc) {
             mem_alloc *= 2;
             *field = (char*) realloc(*field, mem_alloc * sizeof(char));
         }
     }
     
-    // Transforma em string válida
+    //Transforma em string válida
     (*field)[i] = '\0';
 }
 
@@ -120,13 +120,13 @@ void read_all_var_fields(t2DataReg* data, FILE* arquivoEntrada, int alr_bytes_re
     
     int bytes_read = alr_bytes_read;
 
-    // percorre nomePops
+    //Percorre nomePops
     read_single_var_field(arquivoEntrada, &data->nomePops, &bytes_read);
 
-    // percorre nomePais
+    //Percorre nomePais
     read_single_var_field(arquivoEntrada, &data->nomePais, &bytes_read);
 
-    // consome o lixo restante
+    //Consome o lixo restante
     consume_trash(arquivoEntrada, data->tamanhoRegistro - bytes_read);
 }
 

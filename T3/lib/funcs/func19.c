@@ -17,6 +17,7 @@ void func19(char* arquivoEntrada1, char* nomeCampo1, char* arquivoEntrada2, char
         return;
     }
 
+    //O grafo se mantém o mesmo em toda consulta.
     for(int i = 0; i < n; i++)
     {
         int m, origem, destino;

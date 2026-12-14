@@ -5,11 +5,23 @@
 #include <stdlib.h>
 
 static int t1_read_next_valid(t1DataReg *reg, FILE *fEntrada) {
-
+    //Avança no arquivo até encontrar um registro não removido.
     while (t1_data_read(reg, fEntrada) != 0) {
 
         if (reg->removido == '0')
             return 1;
+    }
+    return 0;
+}
+
+static int t2_read_next_valid(t2DataReg *reg, FILE *fEntrada) {
+    //Avança no arquivo até encontrar um registro não removido.
+    while (t2_data_read(reg, fEntrada) != 0) {
+
+        if (reg->removido == '0')
+            return 1;
+
+        t2_free_data_reg(reg);
     }
     return 0;
 }
@@ -32,18 +44,6 @@ static void print_t1_join_fields(const t1DataReg *reg) {
         printf(" NULO");
     else
         printf(" %c", reg->unidadeMedida);
-}
-
-static int t2_read_next_valid(t2DataReg *reg, FILE *fEntrada) {
-
-    while (t2_data_read(reg, fEntrada) != 0) {
-
-        if (reg->removido == '0')
-            return 1;
-
-        t2_free_data_reg(reg);
-    }
-    return 0;
 }
 
 static void print_t2_join_fields(const t2DataReg *reg) {
@@ -89,6 +89,7 @@ int cosequentialJoin(FILE *fPoPs, FILE *fPopsConecta) {
         if (regT2.idPoPs == -1 || regT1.idPoPs == -1)
             break;
 
+        //Avança no arquivo cujo idPoPs é menor.
         if (regT2.idPoPs < regT1.idPoPs) {
 
             t2_free_data_reg(&regT2);
@@ -98,7 +99,9 @@ int cosequentialJoin(FILE *fPoPs, FILE *fPopsConecta) {
 
             hasT1 = t1_read_next_valid(&regT1, fPopsConecta);
 
-        } else {
+        } 
+        //Quando os identificadores coincidem, imprime os registros.
+        else {
 
             foundMatch = 1;
             print_t2_join_fields(&regT2);

@@ -14,6 +14,7 @@ void func17(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntr
         return;
     }
 
+    //Constrói o grafo e imprime suas listas de adjacência.
     Graph *graph = NULL;
     if (!graph_build(arqEntrada1, arqEntrada2, &graph)) {
 
