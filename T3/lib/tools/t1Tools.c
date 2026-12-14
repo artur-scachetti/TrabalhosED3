@@ -1,4 +1,4 @@
-#include "../../include/t1Tools.h"
+#include "t1Tools.h"
 
 t1HeaderReg t1_header_init()
 {

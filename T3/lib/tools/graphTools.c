@@ -2,10 +2,8 @@
 #include "t1Tools.h"
 #include "t2Tools.h"
 
-#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
 
 static int find_vertex(const Graph *graph, int idPoPs, size_t *index)
 {
@@ -245,7 +243,7 @@ int graph_count_simple_cycles(const Graph *graph, unsigned long long *result)
     return 1;
 }
 
-int buscaCaminho(long long* residual, size_t n, size_t origem, size_t destino, size_t* pai, size_t* fila)
+static int buscaCaminho(long long* residual, size_t n, size_t origem, size_t destino, size_t* pai, size_t* fila)
 {
     for(size_t i = 0; i < n; i++)
         pai[i] = n;

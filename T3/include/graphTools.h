@@ -49,18 +49,6 @@ int graph_count_simple_cycles(const Graph *graph, unsigned long long *result);
 void graph_free(Graph *graph);
 
 /**
- * @brief Busca um caminho aumentante por BFS.
- *
- * @param[in] residual Matriz de capacidades residuais.
- * @param[in] n Quantidade de vértices.
- * @param[in] origem Índice do vértice de origem.
- * @param[in] destino Índice do vértice de destino.
- * @param[out] pai Vetor com os predecessores do caminho.
- * @param[out] fila Vetor auxiliar usado na busca.
- */
-int buscaCaminho(long long* residual, size_t n, size_t origem, size_t destino, size_t* pai, size_t* fila);
-
-/**
  * @brief Calcula o fluxo máximo entre dois PoPs.
  *
  * @param[in] graph Grafo utilizado no cálculo.

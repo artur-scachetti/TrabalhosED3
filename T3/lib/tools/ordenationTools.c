@@ -1,7 +1,7 @@
-#include "../../include/ordenationTools.h"
-#include "../../include/t1Tools.h"
+#include "ordenationTools.h"
+#include "t1Tools.h"
 
-int intCmp(int a, int b) {
+static int intCmp(int a, int b) {
 
     if((a == -1) && (b == -1))
         return 0;
@@ -15,14 +15,14 @@ int intCmp(int a, int b) {
     return 0;
 }
 
-int charCmp(const char a, const char b) {
+static int charCmp(const char a, const char b) {
     if (a == b) return 0;
     if (a == '$') return 1;
     if (b == '$') return -1;
     return (a < b) ? -1 : 1;
 }
 
-int abbCmp(const char a[2], const char b[2]) {
+static int abbCmp(const char a[2], const char b[2]) {
 
     if((strncmp(a, "$$", 2) == 0) && (strncmp(b, "$$", 2) == 0))
         return 0;
@@ -36,7 +36,7 @@ int abbCmp(const char a[2], const char b[2]) {
     return 0;
 }
 
-int strCmp(const char* a, const char* b) {
+static int strCmp(const char* a, const char* b) {
 
     if((a[0] == '\0') && (b[0] == '\0'))
         return 0;
@@ -74,7 +74,8 @@ argsOrd* determineArgsOrd(int n) {
     return args;
 }
 
-int t1_get_search_mode(char* nomeCampo) 
+//----------------------------Search Mode----------------------------
+static int t1_get_search_mode(char* nomeCampo) 
 {
     if (strcmp(nomeCampo, "idPoPs") == 0) return 1;
     if (strcmp(nomeCampo, "idPoPsConectado") == 0) return 2;
@@ -83,7 +84,82 @@ int t1_get_search_mode(char* nomeCampo)
     return 0;
 }
 
-t1MinHeap *t1_min_heap_create(int capacity) {
+static int t2_get_search_mode(char* nomeCampo) 
+{
+    if (strcmp(nomeCampo, "idPoPs") == 0) return 1;
+    if (strcmp(nomeCampo, "siglaPais") == 0) return 2;
+    if (strcmp(nomeCampo, "nomePoPs") == 0) return 3;
+    if (strcmp(nomeCampo, "nomePais") == 0) return 4;
+    return 0;
+}
+
+//----------------------------------------------Ord----------------------------------------------
+static int t1Ord(const t1DataReg *a, const t1DataReg *b, const argsOrd* args, int n) {
+
+    for (int i = 0; i < n; i++) {
+        int cmp = 0;
+        switch (args[i].fieldMode) {
+
+            case 1:
+                cmp = intCmp(a->idPoPs, b->idPoPs);
+                break;
+
+            case 2:
+                cmp = intCmp(a->idPoPsConectado, b->idPoPsConectado);
+                break;
+
+            case 3:
+                cmp = intCmp(a->velocidade, b->velocidade);
+                break;
+
+            case 4:
+                cmp = charCmp(a->unidadeMedida, b->unidadeMedida);
+                break;
+
+            default:
+                break;
+        }
+
+        if (cmp != 0) return cmp;
+    }
+    return 0;
+}
+
+static int t2Ord(const t2DataReg *a, const t2DataReg *b, const argsOrd *args, int n) {
+
+    for (int i = 0; i < n; i++) {
+
+        int cmp = 0;
+
+        switch (args[i].fieldMode) {
+
+            case 1:
+                cmp = intCmp(a->idPoPs, b->idPoPs);
+                break;
+
+            case 2:
+                cmp = abbCmp(a->siglaPais, b->siglaPais);
+                break;
+
+            case 3:
+                cmp = strCmp(a->nomePops, b->nomePops);
+                break;
+
+            case 4:
+                cmp = strCmp(a->nomePais, b->nomePais);
+                break;
+
+            default:
+                break;
+        }
+
+        if (cmp != 0) return cmp;
+    }
+    return 0;
+}
+
+//----------------------------------------heap create----------------------------------------
+static t1MinHeap *t1_min_heap_create(int capacity) {
 
     t1MinHeap *heap = (t1MinHeap*)malloc(sizeof(t1MinHeap));
 
@@ -96,7 +172,22 @@ t1MinHeap *t1_min_heap_create(int capacity) {
     return heap;
 }
 
-void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, const argsOrd* args, int n) {
+static t2MinHeap *t2_min_heap_create(int capacity) {
+
+    t2MinHeap *heap = (t2MinHeap*)malloc(sizeof(t2MinHeap));
+
+    if(!heap) return NULL;
+
+    heap->data = (t2DataReg*)malloc((capacity + 1) * sizeof(t2DataReg));
+    heap->size = 0;
+    heap->capacity = capacity;
+
+    return heap;
+}
+
+//----------------------------------------heap insert----------------------------------------
+
+static void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, const argsOrd* args, int n) {
 
     if(heap->size >= heap->capacity) {
 
@@ -117,7 +208,29 @@ void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, const argsOrd* args, int
     }
 }
 
-t1DataReg t1_min_heap_extract(t1MinHeap *heap, const argsOrd* args, int n) {
+static void t2_min_heap_insert(t2MinHeap *heap, t2DataReg reg, const argsOrd* args, int n) {
+
+    if(heap->size >= heap->capacity) {
+
+        heap->capacity *= 2;
+        heap->data = (t2DataReg*)realloc(heap->data, (heap->capacity + 1) * sizeof(t2DataReg));
+    }
+
+    int i = ++(heap->size);
+    heap->data[i] = reg;
+
+    while(i > 1 && t2Ord(&heap->data[i], &heap->data[i/2], args, n) < 0) {
+
+        t2DataReg aux = heap->data[i];
+        heap->data[i] = heap->data[i/2];
+        heap->data[i/2] = aux;
+
+        i = i/2;
+    }
+}
+
+//----------------------------------------heap extract----------------------------------------
+static t1DataReg t1_min_heap_extract(t1MinHeap *heap, const argsOrd* args, int n) {
 
     t1DataReg smallest = heap->data[1];
 
@@ -149,38 +262,40 @@ t1DataReg t1_min_heap_extract(t1MinHeap *heap, const argsOrd* args, int n) {
 
     return smallest;
 }
+static t2DataReg t2_min_heap_extract(t2MinHeap *heap, const argsOrd* args, int n) {
 
-int t1Ord(const t1DataReg *a, const t1DataReg *b, const argsOrd* args, int n) {
+    t2DataReg smallest = heap->data[1];
 
-    for (int i = 0; i < n; i++) {
-        int cmp = 0;
-        switch (args[i].fieldMode) {
+    heap->data[1] = heap->data[heap->size];
+    heap->size--;
 
-            case 1:
-                cmp = intCmp(a->idPoPs, b->idPoPs);
-                break;
+    int i = 1;
+    while (2 * i <= heap->size) {
 
-            case 2:
-                cmp = intCmp(a->idPoPsConectado, b->idPoPsConectado);
-                break;
+        int leftBranch = 2 * i;
+        int rightBranch = 2 * i + 1;
+        int smallerBranch = leftBranch;
 
-            case 3:
-                cmp = intCmp(a->velocidade, b->velocidade);
-                break;
+        if (rightBranch <= heap->size &&
+            t2Ord(&heap->data[rightBranch], &heap->data[leftBranch], args, n) < 0) {
 
-            case 4:
-                cmp = charCmp(a->unidadeMedida, b->unidadeMedida);
-                break;
-
-            default:
-                break;
+            smallerBranch = rightBranch;
         }
 
-        if (cmp != 0) return cmp;
+        if (t2Ord(&heap->data[i], &heap->data[smallerBranch], args, n) <= 0)
+            break;
+
+        t2DataReg temp = heap->data[i];
+        heap->data[i] = heap->data[smallerBranch];
+        heap->data[smallerBranch] = temp;
+
+        i = smallerBranch;
     }
-    return 0;
+
+    return smallest;
 }
 
+//----------------------------------------File Ord----------------------------------------
 int t1FileOrd(const char* arqEntrada, const char* arqSaida, argsOrd *args, int n) {
 
     for (int i = 0; i < n; i++) {
@@ -236,116 +351,6 @@ int t1FileOrd(const char* arqEntrada, const char* arqSaida, argsOrd *args, int n
     free(heap);
 
     return 1;
-}
-
-int t2_get_search_mode(char* nomeCampo) 
-{
-    if (strcmp(nomeCampo, "idPoPs") == 0) return 1;
-    if (strcmp(nomeCampo, "siglaPais") == 0) return 2;
-    if (strcmp(nomeCampo, "nomePoPs") == 0) return 3;
-    if (strcmp(nomeCampo, "nomePais") == 0) return 4;
-    return 0;
-}
-
-t2MinHeap *t2_min_heap_create(int capacity) {
-
-    t2MinHeap *heap = (t2MinHeap*)malloc(sizeof(t2MinHeap));
-
-    if(!heap) return NULL;
-
-    heap->data = (t2DataReg*)malloc((capacity + 1) * sizeof(t2DataReg));
-    heap->size = 0;
-    heap->capacity = capacity;
-
-    return heap;
-}
-
-void t2_min_heap_insert(t2MinHeap *heap, t2DataReg reg, const argsOrd* args, int n) {
-
-    if(heap->size >= heap->capacity) {
-
-        heap->capacity *= 2;
-        heap->data = (t2DataReg*)realloc(heap->data, (heap->capacity + 1) * sizeof(t2DataReg));
-    }
-
-    int i = ++(heap->size);
-    heap->data[i] = reg;
-
-    while(i > 1 && t2Ord(&heap->data[i], &heap->data[i/2], args, n) < 0) {
-
-        t2DataReg aux = heap->data[i];
-        heap->data[i] = heap->data[i/2];
-        heap->data[i/2] = aux;
-
-        i = i/2;
-    }
-}
-
-t2DataReg t2_min_heap_extract(t2MinHeap *heap, const argsOrd* args, int n) {
-
-    t2DataReg smallest = heap->data[1];
-
-    heap->data[1] = heap->data[heap->size];
-    heap->size--;
-
-    int i = 1;
-    while (2 * i <= heap->size) {
-
-        int leftBranch = 2 * i;
-        int rightBranch = 2 * i + 1;
-        int smallerBranch = leftBranch;
-
-        if (rightBranch <= heap->size &&
-            t2Ord(&heap->data[rightBranch], &heap->data[leftBranch], args, n) < 0) {
-
-            smallerBranch = rightBranch;
-        }
-
-        if (t2Ord(&heap->data[i], &heap->data[smallerBranch], args, n) <= 0)
-            break;
-
-        t2DataReg temp = heap->data[i];
-        heap->data[i] = heap->data[smallerBranch];
-        heap->data[smallerBranch] = temp;
-
-        i = smallerBranch;
-    }
-
-    return smallest;
-}
-
-
-int t2Ord(const t2DataReg *a, const t2DataReg *b, const argsOrd *args, int n) {
-
-    for (int i = 0; i < n; i++) {
-
-        int cmp = 0;
-
-        switch (args[i].fieldMode) {
-
-            case 1:
-                cmp = intCmp(a->idPoPs, b->idPoPs);
-                break;
-
-            case 2:
-                cmp = abbCmp(a->siglaPais, b->siglaPais);
-                break;
-
-            case 3:
-                cmp = strCmp(a->nomePops, b->nomePops);
-                break;
-
-            case 4:
-                cmp = strCmp(a->nomePais, b->nomePais);
-                break;
-
-            default:
-                break;
-        }
-
-        if (cmp != 0) return cmp;
-    }
-    return 0;
 }
 
 int t2FileOrd(const char *arqEntrada, const char *arqSaida, argsOrd* args, int n) {

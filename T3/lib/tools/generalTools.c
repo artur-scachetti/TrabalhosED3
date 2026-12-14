@@ -1,8 +1,4 @@
-#include "../../include/generalTools.h"
-
-
-
-
+#include "generalTools.h"
 
 void consume_trash(FILE* arquivo, int quantidade)
 {

@@ -1,6 +1,6 @@
-#include "../../include/joinTools.h"
+#include "joinTools.h"
 
-int t1_read_next_valid(t1DataReg *reg, FILE *fEntrada) {
+static int t1_read_next_valid(t1DataReg *reg, FILE *fEntrada) {
 
     while (t1_data_read(reg, fEntrada) != 0) {
 
@@ -10,7 +10,7 @@ int t1_read_next_valid(t1DataReg *reg, FILE *fEntrada) {
     return 0;
 }
 
-void print_t1_join_fields(const t1DataReg *reg) {
+static void print_t1_join_fields(const t1DataReg *reg) {
     
     if (reg->idPoPsConectado == -1)
         printf(" NULO");
@@ -30,7 +30,7 @@ void print_t1_join_fields(const t1DataReg *reg) {
         printf(" %c", reg->unidadeMedida);
 }
 
-int t2_read_next_valid(t2DataReg *reg, FILE *fEntrada) {
+static int t2_read_next_valid(t2DataReg *reg, FILE *fEntrada) {
 
     while (t2_data_read(reg, fEntrada) != 0) {
 
@@ -42,7 +42,7 @@ int t2_read_next_valid(t2DataReg *reg, FILE *fEntrada) {
     return 0;
 }
 
-void print_t2_join_fields(const t2DataReg *reg) {
+static void print_t2_join_fields(const t2DataReg *reg) {
     
     if (reg->idPoPs == -1)
         printf("NULO");
