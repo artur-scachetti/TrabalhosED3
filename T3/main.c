@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-/* No ZIP recebido, main.c estava vazio. Este despachante atende 15 e 18. */
 int main(void)
 {
     int op;
@@ -92,16 +91,9 @@ int main(void)
             char nomeCampo2[100];
             int n;
 
-            if(scanf("%99s %99s %99s %99s %d",
-                    arquivoEntrada1, nomeCampo1,
-                    arquivoEntrada2, nomeCampo2, &n) != 5)
-            {
-                printf("Falha na execução da funcionalidade.\n");
-                break;
-            }
+            scanf("%99s %99s %99s %99s %d", arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, &n);
 
-            func20(arquivoEntrada1, nomeCampo1,
-                arquivoEntrada2, nomeCampo2, n);
+            func20(arquivoEntrada1, nomeCampo1, arquivoEntrada2, nomeCampo2, n);
 
             break;
         }

@@ -6,6 +6,8 @@
 #include <string.h>
 #include <stdlib.h>
 
+//Comparadores utilizados na ordenação.
+//------------------------Comparadores------------------------
 static int intCmp(int a, int b) {
 
     if((a == -1) && (b == -1))
@@ -55,6 +57,7 @@ static int strCmp(const char* a, const char* b) {
     return 0;
 }
 
+//------------------------------------------------------------
 argsOrd* determineArgsOrd(int n) {
 
     argsOrd* args = (argsOrd*)calloc(n, sizeof(argsOrd));
@@ -100,7 +103,7 @@ static int t2_get_search_mode(char* nomeCampo)
 
 //----------------------------------------------Ord----------------------------------------------
 static int t1Ord(const t1DataReg *a, const t1DataReg *b, const argsOrd* args, int n) {
-
+    //Compara os registros seguindo a ordem dos argumentos fornecidos.
     for (int i = 0; i < n; i++) {
         int cmp = 0;
         switch (args[i].fieldMode) {
@@ -131,7 +134,7 @@ static int t1Ord(const t1DataReg *a, const t1DataReg *b, const argsOrd* args, in
 }
 
 static int t2Ord(const t2DataReg *a, const t2DataReg *b, const argsOrd *args, int n) {
-
+    //Compara os registros seguindo a ordem dos argumentos fornecidos.
     for (int i = 0; i < n; i++) {
 
         int cmp = 0;
@@ -174,6 +177,12 @@ static t1MinHeap *t1_min_heap_create(int capacity) {
     heap->size = 0;
     heap->capacity = capacity;
 
+    if(heap->data == NULL)
+    {
+        free(heap);
+        return NULL;
+    }
+
     return heap;
 }
 
@@ -186,6 +195,12 @@ static t2MinHeap *t2_min_heap_create(int capacity) {
     heap->data = (t2DataReg*)malloc((capacity + 1) * sizeof(t2DataReg));
     heap->size = 0;
     heap->capacity = capacity;
+
+    if(heap->data == NULL)
+    {
+        free(heap);
+        return NULL;
+    }
 
     return heap;
 }
@@ -202,7 +217,7 @@ static void t1_min_heap_insert(t1MinHeap *heap, t1DataReg reg, const argsOrd* ar
 
     int i = ++(heap->size);
     heap->data[i] = reg;
-
+    //Reorganiza a heap de baixo para cima.
     while(i > 1 && t1Ord(&heap->data[i], &heap->data[i/2], args, n) < 0) {
 
         t1DataReg aux = heap->data[i];
@@ -223,7 +238,7 @@ static void t2_min_heap_insert(t2MinHeap *heap, t2DataReg reg, const argsOrd* ar
 
     int i = ++(heap->size);
     heap->data[i] = reg;
-
+    //Reorganiza a heap de baixo para cima.
     while(i > 1 && t2Ord(&heap->data[i], &heap->data[i/2], args, n) < 0) {
 
         t2DataReg aux = heap->data[i];
@@ -325,6 +340,13 @@ int t1FileOrd(const char* arqEntrada, const char* arqSaida, argsOrd *args, int n
     t1MinHeap *heap = t1_min_heap_create(capacity);
     t1DataReg reg;
 
+    if(heap == NULL)
+    {
+        fclose(fEntrada);
+        fclose(fSaida);
+        return 0;
+    }
+    //Lê os registros e os insere na Heap.
     while (t1_data_read(&reg, fEntrada) != 0) {
         if (reg.removido == '0')
             t1_min_heap_insert(heap, reg, args, n);
@@ -334,6 +356,7 @@ int t1FileOrd(const char* arqEntrada, const char* arqSaida, argsOrd *args, int n
     t1HeaderReg outHeader = t1_header_init();
     t1_header_write(&outHeader, fSaida);
 
+    //Extrai os registros e os escreve no arquivo de saída.
     while (heap->size > 0) {
         t1DataReg smallest = t1_min_heap_extract(heap, args, n);
         smallest.removido = '0';
@@ -382,6 +405,13 @@ int t2FileOrd(const char *arqEntrada, const char *arqSaida, argsOrd* args, int n
     t2MinHeap *heap = t2_min_heap_create(capacity);
     t2DataReg reg;
 
+        if(heap == NULL)
+    {
+        fclose(fEntrada);
+        fclose(fSaida);
+        return 0;
+    }
+    //Lê os registros e os insere na Heap.
     while (t2_data_read(&reg, fEntrada) != 0) {
         if (reg.removido == '0') {
             t2_min_heap_insert(heap, reg, args, n);
@@ -393,7 +423,8 @@ int t2FileOrd(const char *arqEntrada, const char *arqSaida, argsOrd* args, int n
 
     t2HeaderReg outHeader = t2_header_init();
     t2_header_write(&outHeader, fSaida);
-
+    
+    //Extrai os registros e os escreve no arquivo de saída.
     while (heap->size > 0) {
 
         t2DataReg smallest = t2_min_heap_extract(heap, args, n);

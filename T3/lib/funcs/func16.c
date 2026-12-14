@@ -20,6 +20,7 @@ void func16(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntr
     FILE *fPoPs = NULL;
     t2HeaderReg headerT2;
 
+    //Abre os dois arquivos e realiza a junção.
     if (!t2_read_func_init((char *)arqEntrada1, &fPoPs, &headerT2)) {
 
         printf("Falha no processamento do arquivo.\n");

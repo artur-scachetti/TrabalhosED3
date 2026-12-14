@@ -15,6 +15,7 @@ void func15(char* arqEntrada, int tipoArquivo, char* arqSaida, argsOrd* args, in
 
     int sucess = 0;
 
+    //Seleciona a ordenação conforme o arquivo de entrada.
     if (tipoArquivo == 1) {
         sucess = t1FileOrd(arqEntrada, arqSaida, args, n);
 
