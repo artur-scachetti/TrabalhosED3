@@ -1,8 +1,12 @@
-#include "../../include/func.h"
+#include "../../include/generalTools.h"
+#include "../../include/ordenationTools.h"
+#include "../../include/t1Tools.h"
+#include "../../include/t2Tools.h"
+#include "../../include/fornecidas.h"
 
-void func15(char* arqEntrada, int tipoArquivo, char* arqSaida, argsOrd* args, int n) {
-
-    if (args == NULL || n <= 0) {
+void func15(char* arqEntrada, int tipoArquivo, char* arqSaida, argsOrd* args, int n) 
+{
+     if (args == NULL || n <= 0) {
         
         printf("Falha no processamento do arquivo.\n");
         return;
@@ -23,6 +27,5 @@ void func15(char* arqEntrada, int tipoArquivo, char* arqSaida, argsOrd* args, in
         return;
     }
 
-    binarioNaTela(arqSaida);
-
+    BinarioNaTela(arqSaida);
 }
