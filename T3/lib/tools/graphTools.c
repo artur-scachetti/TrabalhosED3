@@ -172,6 +172,77 @@ int graph_build(const char *arquivoEntrada1, const char *arquivoEntrada2, Graph 
     return 1;
 }
 
+static void print_vertex_fields(const GraphVertex *v)
+{
+    if (v->idPoPs == -1)
+        printf("NULO");
+    else
+        printf("%d", v->idPoPs);
+
+    if (v->nomePops == NULL || v->nomePops[0] == '\0')
+        printf(" NULO");
+    else
+        printf(" %s", v->nomePops);
+
+    if (v->nomePais == NULL || v->nomePais[0] == '\0')
+        printf(" NULO");
+    else
+        printf(" %s", v->nomePais);
+
+    if (strncmp(v->siglaPais, "$$", 2) == 0)
+        printf(" NULO");
+    else
+        printf(" %.2s", v->siglaPais);
+}
+
+static void print_speed_mbps(double velocityGbps)
+{
+    if (velocityGbps < 0.0) {
+        printf(" NULO");
+        return;
+    }
+
+    double mbps = velocityGbps * 1024.0;
+    long long inteiro = (long long)(mbps + 0.5);
+    double diff = mbps - (double)inteiro;
+
+    if (diff < 0.0)
+        diff = -diff;
+
+    if (diff < 1e-6)
+        printf(" %lld Mbps", inteiro);
+    else
+        printf(" %.2f Mbps", mbps);
+}
+
+void graph_print(const Graph *graph)
+{
+    if (graph == NULL)
+        return;
+
+    for (size_t i = 0; i < graph->size; i++) {
+        const GraphVertex *v = &graph->vertices[i];
+
+        if (v->adj == NULL)
+            continue;
+
+        print_vertex_fields(v);
+
+        for (const GraphEdge *e = v->adj; e != NULL; e = e->next) {
+            int idDest = graph->vertices[e->destination].idPoPs;
+
+            if (idDest == -1)
+                printf(" NULO");
+            else
+                printf(" %d", idDest);
+
+            print_speed_mbps(e->velocityGbps);
+        }
+
+        putchar('\n');
+    }
+}
+
 typedef struct {
     const Graph *graph;
     unsigned char *visited;
