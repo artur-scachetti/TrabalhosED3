@@ -1,11 +1,6 @@
 #ifndef FORN_H
 #define FORN_H
 
-#include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 /**
  * @brief Exibe o valor calculado a partir dos bytes do arquivo.
  *

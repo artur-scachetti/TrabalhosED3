@@ -1,5 +1,10 @@
 #include "ordenationTools.h"
 #include "t1Tools.h"
+#include "t2Tools.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
 
 static int intCmp(int a, int b) {
 

@@ -1,9 +1,10 @@
 #include "func.h"
-#include "generalTools.h"
 #include "t1Tools.h"
 #include "t2Tools.h"
-#include "fornecidas.h"
 #include "joinTools.h"
+
+#include <stdio.h>
+#include <string.h>
 
 void func16(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntrada2, const char *nomeCampo2) {
 

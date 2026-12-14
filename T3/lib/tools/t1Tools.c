@@ -1,5 +1,9 @@
 #include "t1Tools.h"
 
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
 t1HeaderReg t1_header_init()
 {
     t1HeaderReg header;

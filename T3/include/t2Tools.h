@@ -1,7 +1,7 @@
 #ifndef T2_TOOLS_H
 #define T2_TOOLS_H
 
-#include "generalTools.h"
+#include <stdio.h>
 
 typedef struct 
 {

@@ -2,7 +2,6 @@
 #include "graphTools.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 void func19(char* arquivoEntrada1, char* nomeCampo1, char* arquivoEntrada2, char* nomeCampo2, int n)
