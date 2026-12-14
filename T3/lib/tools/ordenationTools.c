@@ -16,17 +16,10 @@ int intCmp(int a, int b) {
 }
 
 int charCmp(const char a, const char b) {
-
-    if((a == '$') && (b == '$'))
-        return 0;
-    
-    if(((strcmp(a,b) < 0) && a != '$') || b == '$')
-        return -1;
-    
-    if((strcmp(a,b) > 0) || a == '$')
-        return 1;
-
-    return 0;
+    if (a == b) return 0;
+    if (a == '$') return 1;
+    if (b == '$') return -1;
+    return (a < b) ? -1 : 1;
 }
 
 int abbCmp(const char a[2], const char b[2]) {
@@ -37,7 +30,7 @@ int abbCmp(const char a[2], const char b[2]) {
     if(((strncmp(a, b, 2) < 0) && (strncmp(a, "$$", 2) != 0)) || (strncmp(b, "$$", 2) == 0))
         return -1;
 
-    if((strncmp(a, b, 2) < 0) || strncmp(a, "$$", 2) == 0)
+    if((strncmp(a, b, 2) > 0) || strncmp(a, "$$", 2) == 0)
         return 1;
 
     return 0;
@@ -249,7 +242,7 @@ int t2_get_search_mode(char* nomeCampo)
 {
     if (strcmp(nomeCampo, "idPoPs") == 0) return 1;
     if (strcmp(nomeCampo, "siglaPais") == 0) return 2;
-    if (strcmp(nomeCampo, "nomePops") == 0) return 3;
+    if (strcmp(nomeCampo, "nomePoPs") == 0) return 3;
     if (strcmp(nomeCampo, "nomePais") == 0) return 4;
     return 0;
 }
