@@ -1,7 +1,7 @@
 /**
  * @file func.h
  * @brief Assinaturas das funcionalidades disponíveis no Trabalho 3.
- */
+ *
  * 
  * @file  func.h
  * @brief Implementação das funcionalidades do trabalho.
@@ -11,7 +11,7 @@
  * ao descrito no trabalho ("func1" corresponde à funcionalidade 1 do
  * documento).
  * 
- */
+ **/
 
 #ifndef FUNC_H
 #define FUNC_H
@@ -30,7 +30,9 @@ void func15(char *arqEntrada, int tipoArquivo, char *arqSaida, argsOrd *args, in
 /**
  * 
  */
-func16(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntrada2, const char *nomeCampo2);
+void func16(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntrada2, const char *nomeCampo2);
+
+void func17(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntrada2, const char *nomeCampo2);
 
 /**
  * 

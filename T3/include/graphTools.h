@@ -27,6 +27,8 @@ typedef struct {
 /* Lê arquivos consistentes e constrói grafo não direcionado em memória. */
 int graph_build(const char *popsFile, const char *connectionsFile, Graph **result);
 
+void graph_print(const Graph *graph);
+
 /* Conta cada ciclo simples exatamente uma vez (sem orientação). */
 int graph_count_simple_cycles(const Graph *graph, unsigned long long *result);
 
