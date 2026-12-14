@@ -1,3 +1,7 @@
+/**
+ * @file ordenationTools.h
+ * @brief Funções usadas para ordenação dos dois tipos de arquivo.
+ */
 #ifndef ORD_TOOLS_H
 #define ORD_TOOLS_H
 

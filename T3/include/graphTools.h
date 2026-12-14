@@ -1,3 +1,7 @@
+/**
+ * @file graphTools.h
+ * @brief Funções usadas para criar e operar os grafos.
+ */
 #ifndef GRAPH_TOOLS_H
 #define GRAPH_TOOLS_H
 
