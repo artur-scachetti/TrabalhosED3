@@ -2,6 +2,17 @@
  * @file func.h
  * @brief Assinaturas das funcionalidades disponíveis no Trabalho 3.
  */
+ * 
+ * @file  func.h
+ * @brief Implementação das funcionalidades do trabalho.
+ * 
+ * Este módulo fornece as funcionalidades específicas solicitadas
+ * nas especificações do trabalho, seus nomes correspondem exatamente
+ * ao descrito no trabalho ("func1" corresponde à funcionalidade 1 do
+ * documento).
+ * 
+ */
+
 #ifndef FUNC_H
 #define FUNC_H
 
