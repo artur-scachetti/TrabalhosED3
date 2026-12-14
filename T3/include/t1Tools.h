@@ -34,16 +34,50 @@ typedef struct
     char unidadeMedida; /**< Um byte que indica a unidade utilizada*/
 } t1DataReg;
 
+/**
+ * @brief Inicializa o cabeçalho de um arquivo do T1.
+ */
 t1HeaderReg t1_header_init();
 
+/**
+ * @brief Grava o cabeçalho de um arquivo do T1.
+ *
+ * @param[in] header Cabeçalho a ser escrito.
+ * @param[out] arquivoSaida Arquivo que recebe o cabeçalho.
+ */
 void t1_header_write(const t1HeaderReg* header, FILE* arquivoSaida);
 
+/**
+ * @brief Lê e valida o cabeçalho de um arquivo do T1.
+ *
+ * @param[out] header Cabeçalho lido.
+ * @param[in] arquivoEntrada Arquivo binário de entrada.
+ */
 int t1_header_read(t1HeaderReg* header, FILE* arquivoEntrada);
 
+/**
+ * @brief Abre e valida um arquivo binário do T1.
+ *
+ * @param[in] arquivo Nome do arquivo a abrir.
+ * @param[out] f Ponteiro que recebe o arquivo aberto.
+ * @param[out] header Cabeçalho lido do arquivo.
+ */
 int t1_read_func_init(char* arquivo, FILE** f, t1HeaderReg* header);
 
+/**
+ * @brief Grava um registro de dados do T1.
+ *
+ * @param[in] data Registro a ser escrito.
+ * @param[out] arquivoSaida Arquivo que recebe o registro.
+ */
 void t1_data_write(const t1DataReg* data, FILE* arquivoSaida);
 
+/**
+ * @brief Lê um registro de dados do T1.
+ *
+ * @param[out] data Registro lido.
+ * @param[in] arquivoEntrada Arquivo binário de entrada.
+ */
 int t1_data_read(t1DataReg* data, FILE* arquivoEntrada);
 
 #endif

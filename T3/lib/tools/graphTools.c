@@ -7,7 +7,6 @@
 #include <string.h>
 #include <stdint.h>
 
-/* Encontra o índice de um idPoPs no vetor ordenado. */
 static int find_vertex(const Graph *graph, int idPoPs, size_t *index)
 {
     size_t left = 0;
@@ -32,7 +31,6 @@ static int find_vertex(const Graph *graph, int idPoPs, size_t *index)
     return 0;
 }
 
-/* Insere um vizinho sem duplicar arestas, mantendo a ordem crescente. */
 static int insert_adj(GraphVertex *vertex, size_t dest, double speedGbps)
 {
     GraphEdge **pos = &vertex->adj;
@@ -75,143 +73,129 @@ void graph_free(Graph *graph)
 
 int graph_build(const char *arquivoEntrada1, const char *arquivoEntrada2, Graph **result)
 {
-    FILE *pops = NULL;
-    FILE *connections = NULL;
-    t2HeaderReg popsHeader;
-    t1HeaderReg connectionsHeader;
-    Graph *graph = NULL;
-    size_t capacity = 0;
-    int sucesso;
-
-    if (result == NULL)
+    if(result == NULL)
         return 0;
 
     *result = NULL;
 
-    sucesso = t2_read_func_init((char *)arquivoEntrada1, &pops, &popsHeader);
+    FILE *pops = NULL;
+    FILE *connections = NULL;
+    t2HeaderReg popsHeader;
+    t1HeaderReg connectionsHeader;
 
-    if (sucesso)
-        sucesso = t1_read_func_init((char *)arquivoEntrada2, &connections, &connectionsHeader);
+    if(!t2_read_func_init((char *)arquivoEntrada1, &pops, &popsHeader))
+        return 0;
 
-    if (sucesso)
-        sucesso = (popsHeader.nroPoPs >= 0);
-
-    if (sucesso)
+    if(!t1_read_func_init((char *)arquivoEntrada2, &connections, &connectionsHeader))
     {
-        graph = calloc(1, sizeof(*graph));
-        sucesso = (graph != NULL);
+        fclose(pops);
+        return 0;
     }
 
-    if (sucesso)
+    Graph *graph = calloc(1, sizeof(*graph));
+    int sucesso = graph != NULL && popsHeader.nroPoPs >= 0;
+    size_t capacidade = sucesso ? (size_t)popsHeader.nroPoPs : 0;
+
+    if(sucesso)
     {
-        capacity = (size_t)popsHeader.nroPoPs;
-        graph->vertices = calloc(capacity ? capacity : 1, sizeof(*graph->vertices));
-        sucesso = (graph->vertices != NULL);
+        graph->vertices = calloc(capacidade ? capacidade : 1, sizeof(*graph->vertices));
+        sucesso = graph->vertices != NULL;
     }
 
-    if (sucesso)
+    if(sucesso)
     {
-        t2DataReg record;
+        t2DataReg data;
 
-        while (sucesso && t2_data_read(&record, pops))
+        while(sucesso && t2_data_read(&data, pops))
         {
-            if (record.removido != '0')
+            if(data.removido != '0')
             {
-                t2_free_data_reg(&record);
+                t2_free_data_reg(&data);
                 continue;
             }
 
-            if (graph->size == capacity ||
-                (graph->size > 0 &&
-                 record.idPoPs <= graph->vertices[graph->size - 1].idPoPs))
+            if(graph->size == capacidade ||
+               (graph->size > 0 && data.idPoPs <= graph->vertices[graph->size - 1].idPoPs))
             {
-                t2_free_data_reg(&record);
+                t2_free_data_reg(&data);
                 sucesso = 0;
                 break;
             }
 
-            GraphVertex *vertex = &graph->vertices[graph->size++];
+            GraphVertex *vertice = &graph->vertices[graph->size++];
 
-            vertex->idPoPs = record.idPoPs;
-            vertex->nomePops = record.nomePops;
-            vertex->nomePais = record.nomePais;
-            memcpy(vertex->siglaPais, record.siglaPais, 2);
+            vertice->idPoPs = data.idPoPs;
+            vertice->nomePops = data.nomePops;
+            vertice->nomePais = data.nomePais;
+
+            memcpy(vertice->siglaPais, data.siglaPais, 2);
         }
 
-        if (ferror(pops) || graph->size != capacity)
+        if(ferror(pops) || graph->size != capacidade)
             sucesso = 0;
     }
 
-    if (sucesso)
+    if(sucesso)
     {
-        t1DataReg link;
+        t1DataReg data;
 
-        while (sucesso && t1_data_read(&link, connections))
+        while(sucesso && t1_data_read(&data, connections))
         {
             size_t u, v;
 
-            if (link.removido != '0')
+            if(data.removido != '0' ||
+               !find_vertex(graph, data.idPoPs, &u) ||
+               !find_vertex(graph, data.idPoPsConectado, &v) || u == v)
                 continue;
 
-            if (!find_vertex(graph, link.idPoPs, &u) ||
-                !find_vertex(graph, link.idPoPsConectado, &v))
-                continue;
+            double velocidade = data.unidadeMedida == 'M'
+                              ? data.velocidade / 1024.0 : data.velocidade;
 
-            if (u == v)
-                continue;
-
-            double speedGbps = (link.unidadeMedida == 'M')
-                               ? link.velocidade * 0.0009765625
-                               : (double)link.velocidade;
-
-            if (!insert_adj(&graph->vertices[u], v, speedGbps) ||
-                !insert_adj(&graph->vertices[v], u, speedGbps))
-                sucesso = 0;
+            sucesso = insert_adj(&graph->vertices[u], v, velocidade) &&
+                      insert_adj(&graph->vertices[v], u, velocidade);
         }
 
-        if (ferror(connections))
+        if(ferror(connections))
             sucesso = 0;
     }
 
-    if (pops != NULL)
-        fclose(pops);
+    fclose(pops);
+    fclose(connections);
 
-    if (connections != NULL)
-        fclose(connections);
-
-    if (sucesso)
-        *result = graph;
-    else
+    if(!sucesso)
+    {
         graph_free(graph);
+        return 0;
+    }
 
-    return sucesso;
+    *result = graph;
+    return 1;
 }
 
 typedef struct {
     const Graph *graph;
     unsigned char *visited;
     unsigned long long count;
-    int error;
 } CycleCount;
 
 
 static void count_dfs(CycleCount *state, size_t origin, size_t current,
                       size_t first, size_t length)
 {
-    for (const GraphEdge *edge = state->graph->vertices[current].adj;
-         edge != NULL && !state->error; edge = edge->next) {
+    for(const GraphEdge *edge = state->graph->vertices[current].adj;
+        edge != NULL; edge = edge->next)
+    {
         size_t next = edge->destination;
 
-        if (next == origin) {
-            if (length >= 3 && first < current) {
-                if (state->count == ULLONG_MAX)
-                    state->error = 1;
-                else
-                    state->count++;
-            }
-        } else if (next > origin && !state->visited[next]) {
+        if(next == origin && length >= 3 && first < current)
+            state->count++;
+
+        else if(next > origin && !state->visited[next])
+        {
             state->visited[next] = 1;
+
             count_dfs(state, origin, next, first, length + 1);
+
             state->visited[next] = 0;
         }
     }
@@ -219,34 +203,45 @@ static void count_dfs(CycleCount *state, size_t origin, size_t current,
 
 int graph_count_simple_cycles(const Graph *graph, unsigned long long *result)
 {
-    if (graph == NULL || result == NULL)
+    if(graph == NULL || result == NULL)
         return 0;
 
-    CycleCount state = {0};
-    state.graph = graph;
-    state.visited = calloc(graph->size ? graph->size : 1, sizeof(*state.visited));
-    if (state.visited == NULL)
+    *result = 0;
+
+    if(graph->size == 0)
+        return 1;
+
+    CycleCount state = {graph, calloc(graph->size, sizeof(unsigned char)), 0};
+
+    if(state.visited == NULL)
         return 0;
 
-    for (size_t origin = 0; origin < graph->size && !state.error; origin++) {
+    for(size_t origin = 0; origin < graph->size; origin++)
+    {
         state.visited[origin] = 1;
-        for (const GraphEdge *edge = graph->vertices[origin].adj;
-             edge != NULL && !state.error; edge = edge->next) {
+
+        for(const GraphEdge *edge = graph->vertices[origin].adj;
+            edge != NULL; edge = edge->next)
+        {
             size_t first = edge->destination;
-            if (first <= origin)
+
+            if(first <= origin)
                 continue;
 
             state.visited[first] = 1;
+
             count_dfs(&state, origin, first, first, 2);
+
             state.visited[first] = 0;
         }
+
         state.visited[origin] = 0;
     }
 
-    free(state.visited);
-    if (state.error)
-        return 0;
     *result = state.count;
+
+    free(state.visited);
+
     return 1;
 }
 
@@ -338,20 +333,14 @@ int graph_max_flow(Graph* graph, int idOrigem, int idDestino, long long* resulta
 
     while(buscaCaminho(residual, n, origem, destino, pai, fila))
     {
-        long long aumento = LLONG_MAX;
+        long long aumento = -1;
 
         for(size_t v = destino; v != origem; v = pai[v])
         {
             size_t u = pai[v];
 
-            if(residual[u * n + v] < aumento)
+            if(aumento == -1 || residual[u * n + v] < aumento)
                 aumento = residual[u * n + v];
-        }
-
-        if(fluxoTotal > LLONG_MAX - aumento)
-        {
-            sucesso = 0;
-            break;
         }
 
         for(size_t v = destino; v != origem; v = pai[v])
@@ -373,4 +362,166 @@ int graph_max_flow(Graph* graph, int idOrigem, int idDestino, long long* resulta
         *resultado = fluxoTotal > 0 ? fluxoTotal : -1;
 
     return sucesso;
+}
+
+static int dijkstra(Graph* graph, size_t origem, long long* distancias)
+{
+    size_t n = graph->size;
+
+    unsigned char* visitado = calloc(n, sizeof(unsigned char));
+
+    if(visitado == NULL)
+        return 0;
+
+    for(size_t i = 0; i < n; i++)
+        distancias[i] = -1;
+
+    distancias[origem] = 0;
+
+    int sucesso = 1;
+
+    for(size_t k = 0; k < n && sucesso; k++)
+    {
+        size_t u = n;
+
+        for(size_t i = 0; i < n; i++)
+        {
+            if(!visitado[i] && distancias[i] >= 0 &&
+               (u == n || distancias[i] < distancias[u]))
+                u = i;
+        }
+
+        if(u == n)
+            break;
+
+        visitado[u] = 1;
+
+        for(const GraphEdge* aresta = graph->vertices[u].adj;
+            aresta != NULL; aresta = aresta->next)
+        {
+            size_t v = aresta->destination;
+
+            double velocidade = aresta->velocityGbps * 1024.0;
+
+            if(v >= n || velocidade < 0)
+            {
+                sucesso = 0;
+                break;
+            }
+
+            long long peso = (long long)velocidade;
+
+            if(!visitado[v])
+            {
+                long long nova = distancias[u] + peso;
+
+                if(distancias[v] == -1 || nova < distancias[v])
+                    distancias[v] = nova;
+            }
+        }
+    }
+
+    free(visitado);
+
+    return sucesso;
+}
+
+int graph_shortest_path(Graph* graph, int idOrigem, int idDestino, int idParada, long long* resultado)
+{
+    if(graph == NULL || resultado == NULL)
+        return 0;
+
+    *resultado = -1;
+
+    size_t origem, destino, parada;
+
+    if(!find_vertex(graph, idOrigem, &origem) ||
+       !find_vertex(graph, idDestino, &destino) ||
+       !find_vertex(graph, idParada, &parada))
+        return 1;
+
+    long long* distancias = malloc(graph->size * sizeof(long long));
+
+    if(distancias == NULL)
+        return 0;
+
+    int sucesso = dijkstra(graph, parada, distancias);
+
+    if(sucesso && distancias[origem] >= 0 && distancias[destino] >= 0)
+        *resultado = distancias[origem] + distancias[destino];
+
+    free(distancias);
+
+    return sucesso;
+}
+
+static void print_vertex_fields(const GraphVertex *v)
+{
+    if (v->idPoPs == -1)
+        printf("NULO");
+    else
+        printf("%d", v->idPoPs);
+
+    if (v->nomePops == NULL || v->nomePops[0] == '\0')
+        printf(" NULO");
+    else
+        printf(" %s", v->nomePops);
+
+    if (v->nomePais == NULL || v->nomePais[0] == '\0')
+        printf(" NULO");
+    else
+        printf(" %s", v->nomePais);
+
+    if (strncmp(v->siglaPais, "$$", 2) == 0)
+        printf(" NULO");
+    else
+        printf(" %.2s", v->siglaPais);
+}
+
+static void print_speed_mbps(double velocityGbps)
+{
+    if (velocityGbps < 0.0) {
+        printf(" NULO");
+        return;
+    }
+
+    double mbps = velocityGbps * 1024.0;
+    long long inteiro = (long long)(mbps + 0.5);
+    double diff = mbps - (double)inteiro;
+
+    if (diff < 0.0)
+        diff = -diff;
+
+    if (diff < 1e-6)
+        printf(" %lld Mbps", inteiro);
+    else
+        printf(" %.2f Mbps", mbps);
+}
+
+void graph_print(const Graph *graph)
+{
+    if (graph == NULL)
+        return;
+
+    for (size_t i = 0; i < graph->size; i++) {
+        const GraphVertex *v = &graph->vertices[i];
+
+        if (v->adj == NULL)
+            continue;
+
+        print_vertex_fields(v);
+
+        for (const GraphEdge *e = v->adj; e != NULL; e = e->next) {
+            int idDest = graph->vertices[e->destination].idPoPs;
+
+            if (idDest == -1)
+                printf(" NULO");
+            else
+                printf(" %d", idDest);
+
+            print_speed_mbps(e->velocityGbps);
+        }
+
+        putchar('\n');
+    }
 }

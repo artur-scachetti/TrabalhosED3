@@ -5,7 +5,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Avança sobre bytes de preenchimento sem tratá-los como registros. */
+/**
+ * @brief Avança sobre os bytes de preenchimento do arquivo.
+ *
+ * @param[in] arquivo Arquivo de entrada.
+ * @param[in] quantidade Número de bytes a ignorar.
+ */
 void consume_trash(FILE* arquivo, int quantidade);
 
 #endif

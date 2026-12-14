@@ -3,6 +3,7 @@
 #include "t1Tools.h"
 #include "t2Tools.h"
 #include "fornecidas.h"
+#include "joinTools.h"
 
 void func16(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntrada2, const char *nomeCampo2) {
 
