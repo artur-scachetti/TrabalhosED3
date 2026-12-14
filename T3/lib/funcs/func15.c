@@ -1,7 +1,4 @@
-#include "../../include/generalTools.h"
-#include "../../include/ordenationTools.h"
-#include "../../include/t1Tools.h"
-#include "../../include/t2Tools.h"
+#include "../../include/func.h"
 
 void func15(char* arqEntrada, int tipoArquivo, char* arqSaida, argsOrd* args, int n) {
 
@@ -21,7 +18,7 @@ void func15(char* arqEntrada, int tipoArquivo, char* arqSaida, argsOrd* args, in
     }
 
     if (!sucess) {
-        
+
         printf("Falha no processamento do arquivo.\n");
         return;
     }
