@@ -1,3 +1,7 @@
+/**
+ * @file t2Tools.h
+ * @brief Funções usadas para manipular arquivos e registros do trabalho 2.
+ */
 #ifndef T2_TOOLS_H
 #define T2_TOOLS_H
 

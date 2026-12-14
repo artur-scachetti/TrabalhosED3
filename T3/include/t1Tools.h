@@ -1,3 +1,7 @@
+/**
+ * @file t1Tools.h
+ * @brief Funções usadas para manipular arquivos e registros do trabalho 1.
+ */
 #ifndef T1_TOOLS_H
 #define T1_TOOLS_H
 

@@ -1,3 +1,7 @@
+/**
+ * @file joinTools.h
+ * @brief Funções usadas para realizar as junções.
+ */
 #ifndef JOIN_TOOLS_H
 #define JOIN_TOOLS_H
 
