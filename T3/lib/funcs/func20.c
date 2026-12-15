@@ -8,10 +8,8 @@ void func20(char* arquivoEntrada1, char* nomeCampo1, char* arquivoEntrada2, char
 {
     Graph* graph = NULL;
 
-    if(strcmp(nomeCampo1, "idPoPs") != 0 ||
-       strcmp(nomeCampo2, "idPoPs") != 0 ||
-       n < 0 ||
-       !graph_build(arquivoEntrada1, arquivoEntrada2, &graph))
+    if(strcmp(nomeCampo1, "idPoPs") != 0 || strcmp(nomeCampo2, "idPoPs") != 0 || n < 0 || 
+        !graph_build(arquivoEntrada1, arquivoEntrada2, &graph))
     {
         printf("Falha na execução da funcionalidade.\n");
         return;

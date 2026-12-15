@@ -8,9 +8,7 @@
 
 void func16(const char *arqEntrada1, const char *nomeCampo1, const char *arqEntrada2, const char *nomeCampo2) {
 
-    if (arqEntrada1 == NULL || arqEntrada2 == NULL ||
-        nomeCampo1 == NULL || nomeCampo2 == NULL ||
-        strcmp(nomeCampo1, "idPoPs") != 0 ||
+    if (arqEntrada1 == NULL || arqEntrada2 == NULL || nomeCampo1 == NULL || nomeCampo2 == NULL || strcmp(nomeCampo1, "idPoPs") != 0 ||
         strcmp(nomeCampo2, "idPoPs") != 0) {
 
         printf("Falha no processamento do arquivo.\n");
