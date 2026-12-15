@@ -7,14 +7,12 @@
 
 #include <stddef.h>
 
-/* Vizinho de um vértice, em lista de adjacência ordenada por idPoPs. */
 typedef struct GraphEdge {
-    size_t destination;           /* Índice no vetor de vértices. */
-    double velocityGbps;
-    struct GraphEdge *next;
+    size_t destino;           
+    double velGbps;
+    struct GraphEdge *prox;
 } GraphEdge;
 
-/* Dados de um PoP e sua lista de arestas. */
 typedef struct {
     int idPoPs;
     char *nomePops;
@@ -24,7 +22,7 @@ typedef struct {
 } GraphVertex;
 
 typedef struct {
-    size_t size;
+    size_t tam;
     GraphVertex *vertices;    
 } Graph;
 
@@ -35,7 +33,7 @@ typedef struct {
  * @param[in] connectionsFile Arquivo binário de conexões.
  * @param[out] result Ponteiro que recebe o grafo criado.
  */
-int graph_build(const char *popsFile, const char *connectionsFile, Graph **result);
+int graph_build(const char *popsFile, const char *connectionsFile, Graph **resultado);
 
 /**
  * @brief Conta os ciclos simples existentes no grafo.
@@ -43,7 +41,7 @@ int graph_build(const char *popsFile, const char *connectionsFile, Graph **resul
  * @param[in] graph Grafo a ser percorrido.
  * @param[out] result Quantidade de ciclos encontrados.
  */
-int graph_count_simple_cycles(const Graph *graph, unsigned long long *result);
+int graph_count_simple_cycles(const Graph *graph, unsigned long long *resultado);
 
 /**
  * @brief Libera a memória alocada para o grafo.

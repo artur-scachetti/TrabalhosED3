@@ -9,48 +9,48 @@
 //Busca binária pelo idPoPs.
 static int find_vertex(const Graph *graph, int idPoPs, size_t *index)
 {
-    size_t left = 0;
-    size_t right = graph->size;
+    size_t esquerda = 0;
+    size_t direita = graph->tam;
 
-    while(left < right)
+    while(esquerda < direita)
     {
-        size_t mid = left + (right - left) / 2;
+        size_t meio = esquerda + (direita - esquerda) / 2;
 
-        if(graph->vertices[mid].idPoPs == idPoPs)
+        if(graph->vertices[meio].idPoPs == idPoPs)
         {
-            *index = mid;
+            *index = meio;
             return 1;
         }
 
-        if(graph->vertices[mid].idPoPs < idPoPs)
-            left = mid + 1;
+        if(graph->vertices[meio].idPoPs < idPoPs)
+            esquerda = meio + 1;
         else
-            right = mid;
+            direita = meio;
     }
 
     return 0;
 }
 
-static int insert_adj(GraphVertex *vertex, size_t dest, double speedGbps)
+static int insert_adj(GraphVertex *vertex, size_t dest, double velGbps)
 {
     GraphEdge **pos = &vertex->adj;
 
     //Encontra a posição correta, de forma que mantenha a lista de adjacências ordenada
-    while (*pos != NULL && (*pos)->destination < dest)
-        pos = &(*pos)->next;
+    while (*pos != NULL && (*pos)->destino < dest)
+        pos = &(*pos)->prox;
 
     //Evita inserir conexões repetidas
-    if (*pos != NULL && (*pos)->destination == dest)
+    if (*pos != NULL && (*pos)->destino == dest)
         return 1;
 
-    GraphEdge *edge = malloc(sizeof(*edge));
-    if (edge == NULL)
+    GraphEdge *aresta = malloc(sizeof(*aresta));
+    if (aresta == NULL)
         return 0;
 
-    edge->destination = dest;
-    edge->velocityGbps = speedGbps;
-    edge->next = *pos;
-    *pos = edge;
+    aresta->destino = dest;
+    aresta->velGbps = velGbps;
+    aresta->prox = *pos;
+    *pos = aresta;
     return 1;
 }
 
@@ -59,12 +59,14 @@ void graph_free(Graph *graph)
     if (graph == NULL)
         return;
 
-    for (size_t i = 0; i < graph->size; i++) {
-        GraphEdge *edge = graph->vertices[i].adj;
-        while (edge != NULL) {
-            GraphEdge *next = edge->next;
-            free(edge);
-            edge = next;
+    for (size_t i = 0; i < graph->tam; i++) 
+    {
+        GraphEdge *aresta = graph->vertices[i].adj;
+        while (aresta != NULL) 
+        {
+            GraphEdge *prox = aresta->prox;
+            free(aresta);
+            aresta = prox;
         }
         free(graph->vertices[i].nomePops);
         free(graph->vertices[i].nomePais);
@@ -118,15 +120,15 @@ int graph_build(const char *arquivoEntrada1, const char *arquivoEntrada2, Graph 
                 continue;
             }
 
-            if(graph->size == capacidade ||
-               (graph->size > 0 && data.idPoPs <= graph->vertices[graph->size - 1].idPoPs))
+            if(graph->tam == capacidade ||
+               (graph->tam > 0 && data.idPoPs <= graph->vertices[graph->tam - 1].idPoPs))
             {
                 t2_free_data_reg(&data);
                 sucesso = 0;
                 break;
             }
 
-            GraphVertex *vertice = &graph->vertices[graph->size++];
+            GraphVertex *vertice = &graph->vertices[graph->tam++];
 
             vertice->idPoPs = data.idPoPs;
             vertice->nomePops = data.nomePops;
@@ -143,22 +145,23 @@ int graph_build(const char *arquivoEntrada1, const char *arquivoEntrada2, Graph 
         //Insere as arestas nas listas dos vértices.
         while(sucesso && t1_data_read(&data, connections))
         {
-            size_t u, v;
+            size_t indiceOrigem, indiceDestino;
 
             if(data.removido != '0' ||
-               !find_vertex(graph, data.idPoPs, &u) ||
-               !find_vertex(graph, data.idPoPsConectado, &v) || u == v)
+               !find_vertex(graph, data.idPoPs, &indiceOrigem) ||
+               !find_vertex(graph, data.idPoPsConectado, &indiceDestino) || indiceOrigem == indiceDestino)
                 continue;
 
             double velocidade;
 
+            //Converte para a unidade correta
             if(data.unidadeMedida == 'M')
                 velocidade = data.velocidade / 1024.0;
             else
                 velocidade = data.velocidade;
 
-            sucesso = insert_adj(&graph->vertices[u], v, velocidade) &&
-                      insert_adj(&graph->vertices[v], u, velocidade);
+            sucesso = insert_adj(&graph->vertices[indiceOrigem], indiceDestino, velocidade) &&
+                      insert_adj(&graph->vertices[indiceDestino], indiceOrigem, velocidade);
         }
     }
 
@@ -177,85 +180,85 @@ int graph_build(const char *arquivoEntrada1, const char *arquivoEntrada2, Graph 
 
 typedef struct {
     const Graph *graph;
-    unsigned char *visited;
-    unsigned long long count;
+    unsigned char *visitado;
+    unsigned long long contagem;
 } CycleCount;
 
 
-static void count_dfs(CycleCount *state, size_t origin, size_t current,
-                      size_t first, size_t length)
+static void count_dfs(CycleCount *estado, size_t origem, size_t atual,
+                      size_t primeiro, size_t tamanho)
 {
-    for(const GraphEdge *edge = state->graph->vertices[current].adj;
-        edge != NULL; edge = edge->next)
+    for(const GraphEdge *edge = estado->graph->vertices[atual].adj;
+        edge != NULL; edge = edge->prox)
     {
-        size_t next = edge->destination;
+        size_t prox = edge->destino;
 
         //Conta o ciclo quando retorna à origem.
-        if(next == origin && length >= 3 && first < current)
-            state->count++;
+        if(prox == origem && tamanho >= 3 && primeiro < atual)
+            estado->contagem++;
 
         //Visita apenas vértices não utilizados e maiores que a origem.
-        else if(next > origin && !state->visited[next])
+        else if(prox > origem && !estado->visitado[prox])
         {
-            state->visited[next] = 1;
+            estado->visitado[prox] = 1;
 
-            count_dfs(state, origin, next, first, length + 1);
+            count_dfs(estado, origem, prox, primeiro, tamanho + 1);
 
-            state->visited[next] = 0;
+            estado->visitado[prox] = 0;
         }
     }
 }
 
-int graph_count_simple_cycles(const Graph *graph, unsigned long long *result)
+int graph_count_simple_cycles(const Graph *graph, unsigned long long *total)
 {
-    if(graph == NULL || result == NULL)
+    if(graph == NULL || total == NULL)
         return 0;
 
-    *result = 0;
+    *total = 0;
 
-    if(graph->size == 0)
+    if(graph->tam == 0)
         return 1;
 
-    CycleCount state = {graph, calloc(graph->size, sizeof(unsigned char)), 0};
+    CycleCount estado = {graph, calloc(graph->tam, sizeof(unsigned char)), 0};
 
-    if(state.visited == NULL)
+    if(estado.visitado == NULL)
         return 0;
 
     //Realiza busca em profundidade para cada possível vértice de origem.
-    for(size_t origin = 0; origin < graph->size; origin++)
+    for(size_t origem = 0; origem < graph->tam; origem++)
     {
-        state.visited[origin] = 1;
+        estado.visitado[origem] = 1;
 
-        for(const GraphEdge *edge = graph->vertices[origin].adj;
-            edge != NULL; edge = edge->next)
+        for(const GraphEdge *edge = graph->vertices[origem].adj;
+            edge != NULL; edge = edge->prox)
         {
-            size_t first = edge->destination;
+            size_t primeiro = edge->destino;
 
             //Considera apenas ciclos cuja origem possui o menor índice.
-            if(first <= origin)
+            if(primeiro <= origem)
                 continue;
 
-            state.visited[first] = 1;
+            estado.visitado[primeiro] = 1;
 
-            count_dfs(&state, origin, first, first, 2);
+            count_dfs(&estado, origem, primeiro, primeiro, 2);
 
-            state.visited[first] = 0;
+            estado.visitado[primeiro] = 0;
         }
 
-        state.visited[origin] = 0;
+        estado.visitado[origem] = 0;
     }
 
-    *result = state.count;
+    *total = estado.contagem;
 
-    free(state.visited);
+    free(estado.visitado);
 
     return 1;
 }
 
-static int buscaCaminho(long long* residual, size_t n, size_t origem, size_t destino, size_t* pai, size_t* fila)
+static int buscaCaminho(long long* residual, size_t numVertices, size_t origem, size_t destino, size_t* pai, size_t* fila)
 {
-    for(size_t i = 0; i < n; i++)
-        pai[i] = n;
+    for(size_t i = 0; i < numVertices; i++)
+        pai[i] = numVertices;
 
     size_t inicio = 0;
     size_t fim = 0;
@@ -265,18 +268,19 @@ static int buscaCaminho(long long* residual, size_t n, size_t origem, size_t des
 
     while(inicio < fim)
     {
-        size_t u = fila[inicio++];
+        size_t verticeAtual = fila[inicio++];
+        size_t verticeVizinho;
 
-        for(size_t v = 0; v < n; v++)
+        for(verticeVizinho = 0; verticeVizinho < numVertices; verticeVizinho++)
         {
-            if(pai[v] == n && residual[u * n + v] > 0)
+            if(pai[verticeVizinho] == numVertices && residual[verticeAtual * numVertices + verticeVizinho] > 0)
             {
-                pai[v] = u;
+                pai[verticeVizinho] = verticeAtual;
 
-                if(v == destino)
+                if(verticeVizinho == destino)
                     return 1;
 
-                fila[fim++] = v;
+                fila[fim++] = verticeVizinho;
             }
         }
     }
@@ -293,16 +297,14 @@ int graph_max_flow(Graph* graph, int idOrigem, int idDestino, long long* resulta
 
     size_t origem, destino;
 
-    if(!find_vertex(graph, idOrigem, &origem) ||
-       !find_vertex(graph, idDestino, &destino) ||
-       origem == destino)
+    if(!find_vertex(graph, idOrigem, &origem) || !find_vertex(graph, idDestino, &destino) || origem == destino)
         return 1;
 
-    size_t n = graph->size;
+    size_t numVertices = graph->tam;
 
-    size_t total = n * n;
+    size_t total = numVertices * numVertices;
 
-    if(total / n != n)
+    if(total / numVertices != numVertices)
         return 0;
 
     size_t bytes = total * sizeof(long long);
@@ -311,9 +313,9 @@ int graph_max_flow(Graph* graph, int idOrigem, int idDestino, long long* resulta
         return 0;
 
     //Cria a matriz para controlar as capacidades disponíveis.    
-    long long* residual = calloc(n * n, sizeof(long long));
-    size_t* pai = malloc(n * sizeof(size_t));
-    size_t* fila = malloc(n * sizeof(size_t));
+    long long* residual = calloc(numVertices * numVertices, sizeof(long long));
+    size_t* pai = malloc(numVertices * sizeof(size_t));
+    size_t* fila = malloc(numVertices * sizeof(size_t));
 
     if(residual == NULL || pai == NULL || fila == NULL)
     {
@@ -323,17 +325,18 @@ int graph_max_flow(Graph* graph, int idOrigem, int idDestino, long long* resulta
         return 0;
     }
 
+    size_t indiceOrigem;
     //Converte as velocidades para Mbps e inicializa as capacidades.
-    for(size_t u = 0; u < n; u++)
+    for(indiceOrigem = 0; indiceOrigem < numVertices; indiceOrigem++)
     {
-        for(const GraphEdge* aresta = graph->vertices[u].adj;
-            aresta != NULL; aresta = aresta->next)
+        for(const GraphEdge* aresta = graph->vertices[indiceOrigem].adj;
+            aresta != NULL; aresta = aresta->prox)
         {
             long long capacidade =
-                (long long)(aresta->velocityGbps * 1024.0);
+                (long long)(aresta->velGbps * 1024.0);
 
             if(capacidade > 0)
-                residual[u * n + aresta->destination] = capacidade;
+                residual[indiceOrigem * numVertices + aresta->destino] = capacidade;
         }
     }
 
@@ -341,25 +344,26 @@ int graph_max_flow(Graph* graph, int idOrigem, int idDestino, long long* resulta
     int sucesso = 1;
 
     //Procura caminhos enquanto existir capacidade disponível.
-    while(buscaCaminho(residual, n, origem, destino, pai, fila))
+    while(buscaCaminho(residual, numVertices, origem, destino, pai, fila))
     {
         long long aumento = -1;
+        size_t atual;
 
         //Determina a menor capacidade do caminho encontrado.
-        for(size_t v = destino; v != origem; v = pai[v])
+        for(atual = destino; atual != origem; atual = pai[atual])
         {
-            size_t u = pai[v];
+            size_t anterior = pai[atual];
 
-            if(aumento == -1 || residual[u * n + v] < aumento)
-                aumento = residual[u * n + v];
+            if(aumento == -1 || residual[anterior * numVertices + atual] < aumento)
+                aumento = residual[anterior * numVertices + atual];
         }
         //Atualiza as capacidades nos dois sentidos do caminho.
-        for(size_t v = destino; v != origem; v = pai[v])
+        for(atual = destino; atual != origem; atual = pai[atual])
         {
-            size_t u = pai[v];
+            size_t anterior = pai[atual];
 
-            residual[u * n + v] -= aumento;
-            residual[v * n + u] += aumento;
+            residual[anterior * numVertices + atual] -= aumento;
+            residual[atual * numVertices + anterior] += aumento;
         }
 
         fluxoTotal += aumento;
@@ -382,44 +386,44 @@ int graph_max_flow(Graph* graph, int idOrigem, int idDestino, long long* resulta
 
 static int dijkstra(Graph* graph, size_t origem, long long* distancias)
 {
-    size_t n = graph->size;
+    size_t numVertices = graph->tam;
 
-    unsigned char* visitado = calloc(n, sizeof(unsigned char));
+    unsigned char* visitado = calloc(numVertices, sizeof(unsigned char));
 
     if(visitado == NULL)
         return 0;
 
-    for(size_t i = 0; i < n; i++)
+    for(size_t i = 0; i < numVertices; i++)
         distancias[i] = -1;
 
     distancias[origem] = 0;
 
     int sucesso = 1;
 
-    for(size_t k = 0; k < n && sucesso; k++)
+    for(size_t k = 0; k < numVertices && sucesso; k++)
     {
-        size_t u = n;
+        size_t verticeAtual = numVertices;
 
-        for(size_t i = 0; i < n; i++)
+        for(size_t i = 0; i < numVertices; i++)
         {
             if(!visitado[i] && distancias[i] >= 0 &&
-               (u == n || distancias[i] < distancias[u]))
-                u = i;
+               (verticeAtual == numVertices || distancias[i] < distancias[verticeAtual]))
+                verticeAtual = i;
         }
 
-        if(u == n)
+        if(verticeAtual == numVertices)
             break;
 
-        visitado[u] = 1;
+        visitado[verticeAtual] = 1;
 
-        for(const GraphEdge* aresta = graph->vertices[u].adj;
-            aresta != NULL; aresta = aresta->next)
+        for(const GraphEdge* aresta = graph->vertices[verticeAtual].adj;
+            aresta != NULL; aresta = aresta->prox)
         {
-            size_t v = aresta->destination;
+            size_t verticeVizinho = aresta->destino;
 
-            double velocidade = aresta->velocityGbps * 1024.0;
+            double velocidade = aresta->velGbps * 1024.0;
 
-            if(v >= n || velocidade < 0)
+            if(verticeVizinho >= numVertices || velocidade < 0)
             {
                 sucesso = 0;
                 break;
@@ -427,12 +431,12 @@ static int dijkstra(Graph* graph, size_t origem, long long* distancias)
 
             long long peso = (long long)velocidade;
 
-            if(!visitado[v])
+            if(!visitado[verticeVizinho])
             {
-                long long nova = distancias[u] + peso;
+                long long nova = distancias[verticeAtual] + peso;
 
-                if(distancias[v] == -1 || nova < distancias[v])
-                    distancias[v] = nova;
+                if(distancias[verticeVizinho] == -1 || nova < distancias[verticeVizinho])
+                    distancias[verticeVizinho] = nova;
             }
         }
     }
@@ -456,7 +460,7 @@ int graph_shortest_path(Graph* graph, int idOrigem, int idDestino, int idParada,
        !find_vertex(graph, idParada, &parada))
         return 1;
 
-    long long* distancias = malloc(graph->size * sizeof(long long));
+    long long* distancias = malloc(graph->tam * sizeof(long long));
 
     if(distancias == NULL)
         return 0;
@@ -496,14 +500,14 @@ static void print_vertex_fields(const GraphVertex *v)
         printf(" %.2s", v->siglaPais);
 }
 
-static void print_speed_mbps(double velocityGbps)
+static void print_speed_mbps(double velGbps)
 {
-    if (velocityGbps < 0.0) {
+    if (velGbps < 0.0) {
         printf(" NULO");
         return;
     }
 
-    double mbps = velocityGbps * 1024.0;
+    double mbps = velGbps * 1024.0;
     long long inteiro = (long long)(mbps + 0.5);
     double diff = mbps - (double)inteiro;
 
@@ -521,7 +525,7 @@ void graph_print(const Graph *graph)
     if (graph == NULL)
         return;
 
-    for (size_t i = 0; i < graph->size; i++) {
+    for (size_t i = 0; i < graph->tam; i++) {
         const GraphVertex *v = &graph->vertices[i];
 
         if (v->adj == NULL)
@@ -529,15 +533,15 @@ void graph_print(const Graph *graph)
 
         print_vertex_fields(v);
 
-        for (const GraphEdge *e = v->adj; e != NULL; e = e->next) {
-            int idDest = graph->vertices[e->destination].idPoPs;
+        for (const GraphEdge *aresta = v->adj; aresta != NULL; aresta = aresta->prox) {
+            int idDest = graph->vertices[aresta->destino].idPoPs;
 
             if (idDest == -1)
                 printf(" NULO");
             else
                 printf(" %d", idDest);
 
-            print_speed_mbps(e->velocityGbps);
+            print_speed_mbps(aresta->velGbps);
         }
 
         putchar('\n');
