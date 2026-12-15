@@ -150,8 +150,12 @@ int graph_build(const char *arquivoEntrada1, const char *arquivoEntrada2, Graph 
                !find_vertex(graph, data.idPoPsConectado, &v) || u == v)
                 continue;
 
-            double velocidade = data.unidadeMedida == 'M'
-                              ? data.velocidade / 1024.0 : data.velocidade;
+            double velocidade;
+
+            if(data.unidadeMedida == 'M')
+                velocidade = data.velocidade / 1024.0;
+            else
+                velocidade = data.velocidade;
 
             sucesso = insert_adj(&graph->vertices[u], v, velocidade) &&
                       insert_adj(&graph->vertices[v], u, velocidade);
@@ -366,7 +370,12 @@ int graph_max_flow(Graph* graph, int idOrigem, int idDestino, long long* resulta
     free(fila);
 
     if(sucesso)
-        *resultado = fluxoTotal > 0 ? fluxoTotal : -1;
+    {
+        if(fluxoTotal > 0)
+            *resultado = fluxoTotal;
+        else
+            *resultado = -1;
+    }
 
     return sucesso;
 }
